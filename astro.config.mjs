@@ -7,13 +7,29 @@ import { unified } from "@astrojs/markdown-remark";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { rewriteMarkdownHref } from "./src/utils/markdownLinks.ts";
+
 const siteConfigPath = new URL("./config/site.config.json", import.meta.url);
 const siteConfig = JSON.parse(readFileSync(siteConfigPath, "utf8"));
 
-function cleanSegment(segment) {
-  const withoutExt = segment.replace(/\.mdx?$/i, "");
-  const stripped = withoutExt.replace(/^\d+[-_]/, "");
-  return (stripped || withoutExt).toLowerCase();
+function loadProductLinkMeta() {
+  const map = new Map();
+  try {
+    const manifestUrl = new URL("./src/generated/manifest.json", import.meta.url);
+    const manifestData = JSON.parse(readFileSync(manifestUrl, "utf8"));
+    for (const project of manifestData?.projects || []) {
+      if (project?.slug) {
+        map.set(project.slug, {
+          repoUrl: project.repoUrl,
+          branch: project.branch,
+          docsPath: project.docsPath,
+        });
+      }
+    }
+  } catch {
+    // Manifest may not exist yet before first sync.
+  }
+  return map;
 }
 
 function externalMarkdownLinks() {
@@ -35,6 +51,8 @@ function externalMarkdownLinks() {
 }
 
 function rewriteInternalMarkdownLinks() {
+  const productLinkMeta = loadProductLinkMeta();
+
   return (tree, file) => {
     const sourcePath = String(file?.history?.[0] || file?.path || "").replace(
       /\\/g,
@@ -48,66 +66,26 @@ function rewriteInternalMarkdownLinks() {
     } else if (sourcePath.startsWith("src/content/docs/")) {
       docRelativePath = sourcePath.slice("src/content/docs/".length);
     }
+    const productSlug = docRelativePath.split("/").filter(Boolean)[0] ?? "";
+    const productMeta = productLinkMeta.get(productSlug);
 
     function visit(node) {
       if (node.type === "link" && typeof node.url === "string") {
-        const rawUrl = node.url.trim();
-        if (
-          rawUrl &&
-          !rawUrl.startsWith("#") &&
-          !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(rawUrl)
-        ) {
-          const match = rawUrl.match(/^([^?#]*)(.*)$/);
-          const pathPart = match?.[1] ?? "";
-          const suffix = match?.[2] ?? "";
-
-          if (/\.mdx?$/i.test(pathPart)) {
-            if (docRelativePath) {
-              const currentDir = path.posix.dirname(docRelativePath);
-              const resolvedDocPath = pathPart.startsWith("/")
-                ? path.posix.normalize(pathPart.replace(/^\/+/, ""))
-                : path.posix.normalize(path.posix.join(currentDir, pathPart));
-
-              if (!resolvedDocPath.startsWith("..")) {
-                const segments = resolvedDocPath.split("/").filter(Boolean);
-                if (segments.length > 0) {
-                  const productSlug = segments[0];
-                  const innerSegments = segments.slice(1);
-                  const lastSegment =
-                    innerSegments[innerSegments.length - 1] ?? "";
-                  const isDirectoryDoc = /^(?:index|readme|manifest)\.mdx?$/i.test(
-                    lastSegment,
-                  );
-                  const routeSegments = (
-                    isDirectoryDoc
-                      ? innerSegments.slice(0, -1)
-                      : innerSegments
-                  )
-                    .map(cleanSegment)
-                    .filter(Boolean);
-
-                  node.url = `/${[productSlug, ...routeSegments].join("/")}/${suffix}`;
-                }
-              }
-            } else {
-              const normalized = path.posix.normalize(pathPart);
-              const segments = normalized
-                .split("/")
-                .filter((seg) => seg && seg !== ".");
-              const lastSegment = segments[segments.length - 1] ?? "";
-              const isDirectoryDoc = /^(?:index|readme|manifest)\.mdx?$/i.test(
-                lastSegment,
-              );
-              const routeSegments = (
-                isDirectoryDoc ? segments.slice(0, -1) : segments
-              )
-                .map((seg) => (seg === ".." ? ".." : cleanSegment(seg)))
-                .filter(Boolean);
-              node.url =
-                routeSegments.length > 0
-                  ? `./${routeSegments.join("/")}/${suffix}`
-                  : `./${suffix}`;
-            }
+        const rewritten = rewriteMarkdownHref(
+          node.url,
+          docRelativePath,
+          siteConfig,
+          productMeta,
+        );
+        if (rewritten) {
+          node.url = rewritten.url;
+          if (rewritten.external) {
+            node.data ??= {};
+            node.data.hProperties = {
+              ...node.data.hProperties,
+              target: "_blank",
+              rel: ["noopener", "noreferrer"],
+            };
           }
         }
       }

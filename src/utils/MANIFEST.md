@@ -18,3 +18,5 @@
 | `syncMetadata.test.ts` | `node:test` unit tests for `.vibtools/` precedence and sparse-branch switching guards |
 | `theme.ts`            | Accent validation/fallback, monogram helpers, and URL query theme resolution/sync |
 | `theme.test.ts`       | `node:test` unit tests for URL query theme resolution (`?theme=`/`?themes=`) and URL sync |
+| `markdownLinks.ts`    | Pure relative Markdown link rewriter (internal routes, `MANIFEST.md` collapsing, dual-portal cross-target links, and Git blob fallbacks) |
+| `markdownLinks.test.ts` | `node:test` unit tests for `rewriteMarkdownHref` and `resolveSiblingPortalOrigin` |
