@@ -14,3 +14,4 @@
 | `008-url-theme-routing-plan.md` | Plan & verification log for Option A URL query theme routing (`?theme=light\|dark`) | Plan |
 | `009-add-gm2-2-runner-plan.md` | Plan & verification log for onboarding `vibdocs/GM2.2-Runner` user documentation | Plan |
 | `010-add-goldmailer-runner-plan.md` | Plan & verification log for onboarding `vibdocs/GoldMailer_Runner` user documentation | Plan |
+| `011-audit-and-add-mailora-runner-plan.md` | Forensic audit report, onboarding plan & verification log for `vibdocs/Mailora_Runner` | Audit / Plan |
