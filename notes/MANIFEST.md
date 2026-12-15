@@ -16,3 +16,4 @@
 | `010-add-goldmailer-runner-plan.md` | Plan & verification log for onboarding `vibdocs/GoldMailer_Runner` user documentation | Plan |
 | `011-audit-and-add-mailora-runner-plan.md` | Forensic audit report, onboarding plan & verification log for `vibdocs/Mailora_Runner` | Audit / Plan |
 | `012-audit-vibtoolshq-and-sync-users-docs-plan.md` | Org-wide forensic audit of `vibtoolshq` (12 repos) & onboarding of `Gitra` and `LicenX` users docs | Audit / Plan |
+| `013-add-p2send-extension-plan.md` | Plan & verification log for onboarding `vibdocs/p2send-extension` (`p2 send`) user documentation | Plan |
