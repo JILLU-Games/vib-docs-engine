@@ -17,3 +17,4 @@
 | `011-audit-and-add-mailora-runner-plan.md` | Forensic audit report, onboarding plan & verification log for `vibdocs/Mailora_Runner` | Audit / Plan |
 | `012-audit-vibtoolshq-and-sync-users-docs-plan.md` | Org-wide forensic audit of `vibtoolshq` (12 repos) & onboarding of `Gitra` and `LicenX` users docs | Audit / Plan |
 | `013-add-p2send-extension-plan.md` | Plan & verification log for onboarding `vibdocs/p2send-extension` (`p2 send`) user documentation | Plan |
+| `014-audit-vibtoolshq-az-and-sync-users-docs-plan.md` | A–Z forensic audit of `vibtoolshq` (15 repos) & onboarding of `EasyDesk`, `Licora`, and `LlamaGate` users docs | Audit / Plan |
